@@ -1,0 +1,115 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: Herb
+
+  # ===== 新增的避坑配置 =====
+  # 注：spring.mvc.throw-exception-if-no-handler-found 自 Boot 3.2 已废弃且无替代项，
+  # DispatcherServlet 现在总是抛出 NoHandlerFoundException，无需再配置。
+  web:
+    resources:
+      # 纯 REST 服务不需要静态资源；关闭 /** 静态映射后，未匹配路径统一抛 NoHandlerFoundException
+      add-mappings: false
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/herbal_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: msl
+    password: mysql123
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 123
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: admin123
+    virtual-host: /
+    connection-timeout: 3000ms
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+      receive-timeout: 5000ms
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 5
+        concurrency: 1
+        max-concurrency: 5
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 800ms
+          multiplier: 2
+          max-interval: 5000ms
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: io.chn.herb.**.po
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+
+herb:
+  jwt:
+    secret:  ${JWT_SECRET:herbal-shop-demo-secret-key-please-change-in-production-2026}
+    issuer: herb-shop
+    ttl-seconds: 7200
+    device-header: X-Device-Id
+
+  sms:
+    code-expire-seconds: 300
+    ip-limit-per-minute: 10
+    phone-limit-per-hour: 10
+    phone-limit-per-day: 10
+
+  search:
+    provider: ${SEARCH_PROVIDER:es}
+    url: ${ES_URL:http://localhost:9200}
+    index: herb_v1
+    connect-timeout-ms: 2000
+    read-timeout-ms: 5000
+    fallback-to-db: true
+
+  mq:
+    enable: true
+    resend:
+      enabled: true
+      interval-ms: 30000
+      max-retry: 5
+
+
+logging:
+  level:
+    root: info
+    io.chn.herb: debug
+    org.springframework.amqp: info
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{traceId:-}] %logger{36} - %msg%n"
