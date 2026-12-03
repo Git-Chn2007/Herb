@@ -4,3 +4,65 @@
 --- DateTime: 2026/12/2 22:29
 ---
 
+-- KEYS[1] IP 每分钟计数        KEYS[2] IP 黑名单
+-- KEYS[3] 手机号 60s 冷却      KEYS[4] 验证码
+-- KEYS[5] 验证码错误次数       KEYS[6] 手机号每小时计数
+-- KEYS[7] 手机号每天计数       KEYS[8] 手机号黑名单
+--
+-- ARGV[1] 验证码内容  ARGV[2] IP 每分钟上限  ARGV[3] 验证码有效期(秒)
+-- ARGV[4] 手机号每小时上限      ARGV[5] 手机号每天上限
+--
+-- 返回：1 成功；-2 冷却中；-3 IP 黑名单；-4 IP 超限；
+--       -5 手机号小时超限；-6 手机号日超限；-7 手机号黑名单
+
+-- 先查黑名单
+if redis.call('EXISTS', KEYS[2]) == 1 then
+    return -3
+end
+
+if redis.call('EXISTS', KEYS[8]) == 1 then
+    return -7
+end
+
+-- IP每分钟频控
+local ipCount = redis.call('INCR', KEYS[1])
+if ipCount == 1 then
+    redis.call('EXPIRE', KEYS[1], 60)
+end
+if ipCount > tonumber(ARGV[2]) then
+    redis.call('SET', KEYS[2], '1', 'EX', 600)
+    return -4
+end
+
+-- 同一个手机号获取验证码60s冷却
+if redis.call('EXISTS', KEYS[3]) == 1 then
+    return -2
+end
+
+-- 手机号小时/日限额
+local hourCount = redis.call('INCR', KEYS[6])
+if hourCount == 1 then
+    redis.call('EXPIRE', KEYS[6], 3600)
+end
+if hourCount > tonumber(ARGV[4]) then
+    redis.call('SET', KEYS[8], '1', 'EX', 3600)
+    return -5
+end
+
+local dayCount = redis.call('INCR', KEYS[7])
+if dayCount == 1 then
+    redis.call('EXPIRE', KEYS[7], 86400)
+end
+if dayCount > tonumber(ARGV[5]) then
+    redis.call('SET', KEYS[8], '1', 'EX', 86400)
+    return -6
+end
+
+-- 通过所有校验，写入验证码
+redis.call('SET', KEYS[4], ARGV[1], 'EX', tonumber(ARGV[3]))
+-- 写入手机号获取验证码60s冷却
+redis.call('SET', KEYS[3], '1', 'EX', 60)
+-- 删除验证码输入错误次数
+redis.call('DEL', KEYS[5])
+
+return 1
