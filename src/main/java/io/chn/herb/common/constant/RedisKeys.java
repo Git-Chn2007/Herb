@@ -68,6 +68,11 @@ public final class RedisKeys {
         public static final String SIGN_BITMAP = "member:sign:";
         // 记录用户签到以及签到的次数（zset）
         public static final String SIGN_RANK = "member:sign:rank";
+
+        // 签到位图
+        public static String signBitmap(long accountId, String month) {
+            return SIGN_BITMAP + accountId + ":" + month;
+        }
     }
 
     // 消息域

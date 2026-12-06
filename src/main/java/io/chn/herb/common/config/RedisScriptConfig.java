@@ -37,11 +37,11 @@ public class RedisScriptConfig {
         return script;
     }
 
-    // 库存脚本配置
+    // 签到脚本配置
     @Bean
-    public RedisScript<Long> stockScript() {
+    public RedisScript<Long> signScript() {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("lua/stock.lua")));
+        script.setScriptSource(new ResourceScriptSource(new ClassPathResource("lua/sign.lua")));
         script.setResultType(Long.class);
         return script;
     }
