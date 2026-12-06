@@ -34,6 +34,7 @@ public class AsyncConfig {
     }
 
     private static class MDCThreadDecorator implements TaskDecorator {
+        // MDC线程装饰器
         @Override
         public Runnable decorate(Runnable runnable) {
             Map<String, String> copyOfContextMap = MDC.getCopyOfContextMap();

@@ -1,7 +1,6 @@
 package io.chn.herb.mq.core;
 
 import cn.hutool.json.JSONUtil;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.chn.herb.mq.reliable.MqFailLogPo;
 import io.chn.herb.mq.reliable.MqFailLogService;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +9,6 @@ import org.slf4j.MDC;
 import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.support.converter.JacksonUtils;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -79,8 +77,4 @@ public class RabbitMqPublisher implements MqPublisher{
     public boolean publishDelay(String exchange, String routingKey, BaseMessage message) {
         return doSend(exchange, routingKey, message);
     }
-
-
-
-
 }

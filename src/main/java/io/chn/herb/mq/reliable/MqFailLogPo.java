@@ -16,6 +16,8 @@ public class MqFailLogPo {
     // 消息基础信息：信息id、交换机名称、路由键名称、业务类型、消息主体、失败原因
     private String messageId;
     private String bizType;
+    private String bizKey;
+    private String traceKey;
     private String exchangeName;
     private String routingKey;
     private String messageBody;

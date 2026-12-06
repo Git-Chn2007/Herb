@@ -1,11 +1,9 @@
 package io.chn.herb.mq.reliable;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Mapper
@@ -31,7 +29,28 @@ public interface MqFailLogMapper extends BaseMapper<MqFailLogPo> {
             order by id
             LIMIT #{limit}
             """)
-    List<MqFailLogPo> selectPending(@Param("limit") String limit);
+    List<MqFailLogPo> selectPending(@Param("limit") int limit);
+
+    // 确认回调ack后吧兜底记录标记成功
+    @Update("""
+            UPDATE mq_fail_log set status = 1, update_time = now()
+            WHERE message_id = #{messageId} and status = 0
+            """)
+    int markSuccess (@Param("messageId") String messageId);
+
+    // 更新重试信息
+    @Update("""
+            UPDATE mq_fail_log
+               SET retry_count = retry_count + 1,
+                   next_retry_time = #{nextRetryTime},
+                   update_time = NOW()
+             WHERE id = #{id}
+            """)
+    int markRetried(@Param("id") Long id, @Param("nextRetryTime") LocalDateTime nextRetryTime);
+
+    // 重试次数耗尽 标记失败
+    @Update ("UPDATE mq_fail_log SET status = 2, update_time = NOW() WHERE id = #{id}")
+    int markExhausted(@Param("id") Long id);
 
 
 }
