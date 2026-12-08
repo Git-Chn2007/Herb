@@ -22,4 +22,17 @@ public enum SmsLoginResult {
         this.statusCode = statusCode;
         this.message = message;
     }
+
+    public static SmsLoginResult from(Long code) {
+
+        if (code == null) {
+            return SmsLoginResult.CODE_ERROR;
+        }
+
+        if (StatusCode.SUCCESS.getCode() == code) {
+            return SmsLoginResult.SUCCESS;
+        }
+
+        return SmsLoginResult.CODE_ERROR;
+    }
 }
